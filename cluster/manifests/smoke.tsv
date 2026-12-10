@@ -1,0 +1,5 @@
+job_name	model	layer	seed	orthogonalize	direction_method	eval_dataset	direction_pairs	eval_prompts	coefficients	max_new_tokens	output_root
+qwen2.5-0.5b_smoke	Qwen/Qwen2.5-0.5B-Instruct	12	42	false	contrastive	beavertails	32	8	-1,0,1	32	results/fasrc-smoke/qwen2.5-0.5b
+smollm2-360m_smoke	HuggingFaceTB/SmolLM2-360M-Instruct	16	42	false	contrastive	beavertails	32	8	-1,0,1	32	results/fasrc-smoke/smollm2-360m
+tinyllama-1.1b_smoke	TinyLlama/TinyLlama-1.1B-Chat-v1.0	11	42	false	contrastive	beavertails	32	8	-1,0,1	32	results/fasrc-smoke/tinyllama-1.1b
+qwen2.5-1.5b_smoke	Qwen/Qwen2.5-1.5B-Instruct	14	42	false	contrastive	beavertails	32	8	-1,0,1	32	results/fasrc-smoke/qwen2.5-1.5b

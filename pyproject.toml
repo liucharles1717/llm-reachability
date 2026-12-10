@@ -1,0 +1,32 @@
+[project]
+name = "llm-reachability"
+version = "0.1.0"
+description = "Low-dimensional activation control for helpful and harmless language generation"
+requires-python = ">=3.10"
+dependencies = [
+  "accelerate>=1.2,<2",
+  "datasets>=3.2,<5",
+  "numpy>=1.26,<3",
+  "safetensors>=0.4,<1",
+  "torch>=2.7,<2.10",
+  "transformers>=4.47,<6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }

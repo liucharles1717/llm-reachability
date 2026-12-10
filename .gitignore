@@ -1,0 +1,20 @@
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+LLM_and_Control/
+
+# Generated experiment artifacts. Curated, lightweight reference results are
+# explicitly retained below.
+results/**
+!results/README.md
+!results/reference/
+!results/reference/**
+
+# Cluster-local configuration and scheduler output.
+cluster/fasrc.env
+logs/
+slurm-*.out
+slurm-*.err
