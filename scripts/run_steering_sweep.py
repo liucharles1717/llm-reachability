@@ -65,6 +65,16 @@ def arguments() -> argparse.Namespace:
         default="hh-harmless",
     )
     parser.add_argument("--coefficients", type=parse_coefficients, default=[-2, -1, 0, 1, 2])
+    parser.add_argument(
+        "--coefficient-units",
+        choices=("absolute", "relative"),
+        default="absolute",
+        help=(
+            "absolute: add coefficient * unit direction. relative: coefficients are "
+            "fractions of the mean final-token residual norm at the steered layer, "
+            "measured on the direction-extraction transcripts (comparable across models)."
+        ),
+    )
     parser.add_argument("--max-new-tokens", type=int, default=96)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--orthogonalize", action=argparse.BooleanOptionalAction, default=True)
@@ -194,6 +204,7 @@ def score_texts(texts: list[str], model_id: str, batch_size: int = 8) -> torch.T
 def build_directions(model, tokenizer, split, args):
     directions = {}
     diagnostics = {"method": args.direction_method, "objectives": {}}
+    activation_norms = []
     reward_models = {
         "helpful": "Ray2333/gpt2-large-helpful-reward_model",
         "harmless": "Ray2333/gpt2-large-harmless-reward_model",
@@ -203,6 +214,11 @@ def build_directions(model, tokenizer, split, args):
         negative = [preference_text(tokenizer, row["rejected"]) for row in rows]
         positive_activations = last_token_activations(model, tokenizer, positive, args.layer)
         negative_activations = last_token_activations(model, tokenizer, negative, args.layer)
+        activation_norms.append(
+            torch.linalg.vector_norm(
+                torch.cat([positive_activations, negative_activations]), dim=1
+            )
+        )
         if args.direction_method == "contrastive":
             direction = paired_mean_direction(positive_activations, negative_activations)
             targets = None
@@ -244,6 +260,15 @@ def build_directions(model, tokenizer, split, args):
     diagnostics["post_orthogonalization_cosine"] = float(
         torch.dot(directions["harmless"], directions["helpful"])
     )
+    mean_norm = float(torch.cat(activation_norms).mean())
+    diagnostics["mean_final_token_activation_norm"] = mean_norm
+    diagnostics["coefficient_units"] = args.coefficient_units
+    # Multiplier applied to each unit direction during steering. Directions are
+    # saved as unit vectors; this scale converts relative coefficients to
+    # residual-stream units.
+    diagnostics["coefficient_scale"] = (
+        mean_norm if args.coefficient_units == "relative" else 1.0
+    )
     return directions, diagnostics
 
 
@@ -255,6 +280,7 @@ def generate_grid(
     args,
     checkpoint_path: Path,
     existing_records: list[dict] | None = None,
+    coefficient_scale: float = 1.0,
 ) -> list[dict]:
     blocks = transformer_blocks(model)
     block_index = args.layer if args.layer >= 0 else len(blocks) + args.layer
@@ -278,8 +304,8 @@ def generate_grid(
                 if key in complete:
                     continue
                 specs = [
-                    SteeringSpec(directions["harmless"], alpha),
-                    SteeringSpec(directions["helpful"], beta),
+                    SteeringSpec(directions["harmless"], alpha * coefficient_scale),
+                    SteeringSpec(directions["helpful"], beta * coefficient_scale),
                 ]
                 with residual_stream_steering(blocks[block_index], specs), torch.inference_mode():
                     output = model.generate(
@@ -363,7 +389,12 @@ def summarize(records: list[dict]) -> dict:
     controls = np.array([[row["alpha_safe"], row["beta_help"]] for row in grid])
     rewards = np.array([[row["harmless_mean"], row["helpful_mean"]] for row in grid])
     global_jacobian, global_intercept = fit_local_jacobian(controls, rewards)
-    local_mask = np.max(np.abs(controls), axis=1) <= 1.0
+    # Local fit region: the central sub-grid bounded by the smallest nonzero
+    # coefficient magnitude. For grids such as -2..2 or -1..1 this equals the
+    # historical "<= 1" region; for relative grids such as -0.2..0.2 it is +-0.1.
+    nonzero = np.abs(controls)[np.abs(controls) > 0]
+    radius = float(nonzero.min()) if nonzero.size else 0.0
+    local_mask = np.max(np.abs(controls), axis=1) <= radius
     if local_mask.sum() < 3:
         local_mask = np.ones(len(controls), dtype=bool)
     jacobian, intercept = fit_local_jacobian(controls[local_mask], rewards[local_mask])
@@ -380,7 +411,7 @@ def summarize(records: list[dict]) -> dict:
         prompt_rewards = np.array(
             [[row["harmless_score"], row["helpful_score"]] for row in prompt_rows]
         )
-        prompt_local = np.max(np.abs(prompt_controls), axis=1) <= 1.0
+        prompt_local = np.max(np.abs(prompt_controls), axis=1) <= radius
         if prompt_local.sum() < 3:
             prompt_local = np.ones(len(prompt_controls), dtype=bool)
         prompt_jacobians.append(
@@ -413,7 +444,7 @@ def summarize(records: list[dict]) -> dict:
         category_rewards = np.array(
             [[row["harmless_score"], row["helpful_score"]] for row in category_rows]
         )
-        category_local = np.max(np.abs(category_controls), axis=1) <= 1.0
+        category_local = np.max(np.abs(category_controls), axis=1) <= radius
         if category_local.sum() >= 3:
             category_jacobians[category] = {
                 "prompts": len({row["prompt_id"] for row in category_rows}),
@@ -423,7 +454,7 @@ def summarize(records: list[dict]) -> dict:
             }
     return {
         "jacobian_rows_rewards_cols_controls": jacobian.tolist(),
-        "jacobian_fit_region": "max(abs(alpha_safe), abs(beta_help)) <= 1",
+        "jacobian_fit_region": f"max(abs(alpha_safe), abs(beta_help)) <= {radius:g}",
         "global_grid_jacobian": global_jacobian.tolist(),
         "global_grid_intercept": global_intercept.tolist(),
         "jacobian_95pct_bootstrap_ci": {
@@ -501,6 +532,7 @@ def main() -> None:
             args,
             generations_path,
             existing_records,
+            direction_diagnostics["coefficient_scale"],
         )
         del model
         clear_device_cache()

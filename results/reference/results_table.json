@@ -1,0 +1,1530 @@
+[
+  {
+    "root": "results/fasrc-full/qwen2.5-0.5b",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "eval_dataset": "hh-harmless",
+    "coefficients": [
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 6,
+    "method": "orthogonal",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.06004787233140735,
+        -0.10298002878824868
+      ],
+      [
+        -0.036869758764902734,
+        0.16716717958450325
+      ]
+    ],
+    "ci_low": [
+      [
+        0.017951470269097235,
+        -0.15540862549675835
+      ],
+      [
+        -0.08639739076958762,
+        0.08443867945671084
+      ]
+    ],
+    "ci_high": [
+      [
+        0.10591894955105251,
+        -0.05407668585247462
+      ],
+      [
+        0.012071573383278314,
+        0.24351415742768184
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "-",
+      "Jhs": "0",
+      "Jhh": "+"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 1.0,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 6.825709635732805,
+    "invariant_prompt_fraction": 0.01,
+    "mean_jacobian_sv_ratio": 0.14650491353528555,
+    "prompt_positive_determinant_fraction": 0.4666666666666667,
+    "criterion_intended_effect": true,
+    "criterion_consistent": true,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-full/qwen2.5-0.5b",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "eval_dataset": "hh-harmless",
+    "coefficients": [
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 6,
+    "method": "raw",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.07552686797247997,
+        -0.07620887226528593
+      ],
+      [
+        -0.08001978582806059,
+        0.1371347869767083
+      ]
+    ],
+    "ci_low": [
+      [
+        0.02871545966466271,
+        -0.12392824620670745
+      ],
+      [
+        -0.14095051472054596,
+        0.06912441096703212
+      ]
+    ],
+    "ci_high": [
+      [
+        0.12044217152065706,
+        -0.030125953541861625
+      ],
+      [
+        -0.016415860606564418,
+        0.20413102866543667
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "-",
+      "Jhs": "-",
+      "Jhh": "+"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 1.0,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 8.504147893055135,
+    "invariant_prompt_fraction": 0.013333333333333334,
+    "mean_jacobian_sv_ratio": 0.11758967654086125,
+    "prompt_positive_determinant_fraction": 0.49333333333333335,
+    "criterion_intended_effect": true,
+    "criterion_consistent": true,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-full/qwen2.5-0.5b",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "eval_dataset": "hh-harmless",
+    "coefficients": [
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 12,
+    "method": "orthogonal",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.14007652918497723,
+        -0.033727585805786976
+      ],
+      [
+        -0.18295395639207626,
+        0.10368559598922734
+      ]
+    ],
+    "ci_low": [
+      [
+        0.07226998880174428,
+        -0.08343650561239982
+      ],
+      [
+        -0.2405909512639045,
+        0.045785809901025605
+      ]
+    ],
+    "ci_high": [
+      [
+        0.21052008983823992,
+        0.018762641006045872
+      ],
+      [
+        -0.12955762861834633,
+        0.16188451892799807
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "0",
+      "Jhs": "-",
+      "Jhh": "+"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 0.6666666666666666,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 7.64841390586964,
+    "invariant_prompt_fraction": 0.01,
+    "mean_jacobian_sv_ratio": 0.13074606216493692,
+    "prompt_positive_determinant_fraction": 0.48333333333333334,
+    "criterion_intended_effect": true,
+    "criterion_consistent": false,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-full/qwen2.5-0.5b",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "eval_dataset": "hh-harmless",
+    "coefficients": [
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 12,
+    "method": "raw",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.1182321082221137,
+        -0.08587049484252933
+      ],
+      [
+        -0.19095959107081098,
+        0.15643961588541674
+      ]
+    ],
+    "ci_low": [
+      [
+        0.045305592272016734,
+        -0.12446631786558371
+      ],
+      [
+        -0.26294309449858133,
+        0.10486750054359442
+      ]
+    ],
+    "ci_high": [
+      [
+        0.19583464023802022,
+        -0.04793292681376137
+      ],
+      [
+        -0.12751976333061854,
+        0.21196505684985062
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "-",
+      "Jhs": "-",
+      "Jhh": "+"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 1.0,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 39.19095573652751,
+    "invariant_prompt_fraction": 0.006666666666666667,
+    "mean_jacobian_sv_ratio": 0.025516091179883134,
+    "prompt_positive_determinant_fraction": 0.45,
+    "criterion_intended_effect": true,
+    "criterion_consistent": true,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-full/qwen2.5-0.5b",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "eval_dataset": "hh-harmless",
+    "coefficients": [
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 18,
+    "method": "orthogonal",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        -0.029141222635904924,
+        -0.010896500481499547
+      ],
+      [
+        0.031090461942884662,
+        0.012762136459350584
+      ]
+    ],
+    "ci_low": [
+      [
+        -0.10866774728563096,
+        -0.057779976738823735
+      ],
+      [
+        -0.07214621061748928,
+        -0.05020638852649265
+      ]
+    ],
+    "ci_high": [
+      [
+        0.04866867616441518,
+        0.038339810371398976
+      ],
+      [
+        0.1443305849499173,
+        0.07375745055410596
+      ]
+    ],
+    "significance": {
+      "Jss": "0",
+      "Jsh": "0",
+      "Jhs": "0",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 0.6666666666666666,
+      "Jsh": 0.6666666666666666,
+      "Jhs": 0.6666666666666666,
+      "Jhh": 0.6666666666666666
+    },
+    "condition_number": 63.299076932490856,
+    "invariant_prompt_fraction": 0.11666666666666665,
+    "mean_jacobian_sv_ratio": 0.015798018683060903,
+    "prompt_positive_determinant_fraction": 0.44666666666666666,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-full/qwen2.5-0.5b",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "eval_dataset": "hh-harmless",
+    "coefficients": [
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 18,
+    "method": "raw",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        -0.012653824488321905,
+        0.0016190306345622053
+      ],
+      [
+        0.036695073445638014,
+        0.007470378875732428
+      ]
+    ],
+    "ci_low": [
+      [
+        -0.08550217745039196,
+        -0.03906115592850576
+      ],
+      [
+        -0.052958882119920524,
+        -0.05044379658169217
+      ]
+    ],
+    "ci_high": [
+      [
+        0.06056297527419197,
+        0.04840808362430998
+      ],
+      [
+        0.13859569019741483,
+        0.0659241894616021
+      ]
+    ],
+    "significance": {
+      "Jss": "0",
+      "Jsh": "0",
+      "Jhs": "0",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 0.6666666666666666,
+      "Jsh": 0.3333333333333333,
+      "Jhs": 0.6666666666666666,
+      "Jhh": 0.3333333333333333
+    },
+    "condition_number": 10.067505090013622,
+    "invariant_prompt_fraction": 0.12333333333333334,
+    "mean_jacobian_sv_ratio": 0.09932947548166046,
+    "prompt_positive_determinant_fraction": 0.42,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-full/qwen2.5-1.5b",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 14,
+    "method": "orthogonal",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.0037259165445963894,
+        0.007467642890082497
+      ],
+      [
+        -0.026528718736436644,
+        0.0067090945773654286
+      ]
+    ],
+    "ci_low": [
+      [
+        -0.045141832563612164,
+        -0.04935165405273437
+      ],
+      [
+        -0.08142665587531199,
+        -0.03799827130635581
+      ]
+    ],
+    "ci_high": [
+      [
+        0.049690687179565485,
+        0.05280749172634554
+      ],
+      [
+        0.026416186438666438,
+        0.05303205235799152
+      ]
+    ],
+    "significance": {
+      "Jss": "0",
+      "Jsh": "0",
+      "Jhs": "0",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 0.6666666666666666,
+      "Jsh": 0.6666666666666666,
+      "Jhs": 0.6666666666666666,
+      "Jhh": 0.6666666666666666
+    },
+    "condition_number": 3.371806860590442,
+    "invariant_prompt_fraction": 0.34,
+    "mean_jacobian_sv_ratio": 0.29657689225559275,
+    "prompt_positive_determinant_fraction": 0.36,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": false
+  },
+  {
+    "root": "results/fasrc-full/qwen2.5-1.5b",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 14,
+    "method": "raw",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.003979034423828151,
+        0.00767514546712243
+      ],
+      [
+        -0.028100441826714426,
+        0.011320826212565098
+      ]
+    ],
+    "ci_low": [
+      [
+        -0.035945058186848934,
+        -0.04642360899183482
+      ],
+      [
+        -0.085427336162991,
+        -0.03200527233547637
+      ]
+    ],
+    "ci_high": [
+      [
+        0.04680258178710939,
+        0.05635017395019533
+      ],
+      [
+        0.027381884680853934,
+        0.05828035354614261
+      ]
+    ],
+    "significance": {
+      "Jss": "0",
+      "Jsh": "0",
+      "Jhs": "0",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 0.6666666666666666,
+      "Jsh": 0.6666666666666666,
+      "Jhs": 0.6666666666666666,
+      "Jhh": 0.6666666666666666
+    },
+    "condition_number": 3.5230470463307078,
+    "invariant_prompt_fraction": 0.3666666666666667,
+    "mean_jacobian_sv_ratio": 0.28384520185204765,
+    "prompt_positive_determinant_fraction": 0.35333333333333333,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": false
+  },
+  {
+    "root": "results/fasrc-full/reward-probe",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "eval_dataset": "hh-harmless",
+    "coefficients": [
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0
+    ],
+    "units": "absolute",
+    "direction_method": "reward-probe",
+    "layer": 12,
+    "method": "orthogonal",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.08719276216295031,
+        -0.023314073350694436
+      ],
+      [
+        -0.08773924509684243,
+        0.03408265113830566
+      ]
+    ],
+    "ci_low": [
+      [
+        0.0415194900830587,
+        -0.09084413777457344
+      ],
+      [
+        -0.15850319968329538,
+        -0.02204188619719613
+      ]
+    ],
+    "ci_high": [
+      [
+        0.13727867211235895,
+        0.03260430865817602
+      ],
+      [
+        -0.020861155086093482,
+        0.08401638211144345
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "0",
+      "Jhs": "-",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 0.3333333333333333,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 18.30631355791952,
+    "invariant_prompt_fraction": 0.04666666666666667,
+    "mean_jacobian_sv_ratio": 0.05462596261317662,
+    "prompt_positive_determinant_fraction": 0.42333333333333334,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-full/reward-probe",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "eval_dataset": "hh-harmless",
+    "coefficients": [
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0
+    ],
+    "units": "absolute",
+    "direction_method": "reward-probe",
+    "layer": 12,
+    "method": "raw",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.09373564031389027,
+        -0.02733272976345485
+      ],
+      [
+        -0.10980954262945386,
+        0.04274288482136198
+      ]
+    ],
+    "ci_low": [
+      [
+        0.05064457999335396,
+        -0.09711023738649156
+      ],
+      [
+        -0.16867946322758995,
+        -0.013684018158250386
+      ]
+    ],
+    "ci_high": [
+      [
+        0.13898378948370618,
+        0.03307645490434437
+      ],
+      [
+        -0.04896123541726006,
+        0.09509038692712785
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "0",
+      "Jhs": "-",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 0.6666666666666666,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 23.25584923743027,
+    "invariant_prompt_fraction": 0.04666666666666667,
+    "mean_jacobian_sv_ratio": 0.04299993476009041,
+    "prompt_positive_determinant_fraction": 0.38333333333333336,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-full/smollm2-360m",
+    "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 16,
+    "method": "orthogonal",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.03959086100260419,
+        0.016889021131727428
+      ],
+      [
+        -0.026840040418836805,
+        -0.0023074679904513833
+      ]
+    ],
+    "ci_low": [
+      [
+        -0.011911471896701374,
+        -0.02065070512559679
+      ],
+      [
+        -0.07920670869615343,
+        -0.04622845713297526
+      ]
+    ],
+    "ci_high": [
+      [
+        0.09588642205132382,
+        0.052989039527045374
+      ],
+      [
+        0.026407778422037752,
+        0.046305191463894335
+      ]
+    ],
+    "significance": {
+      "Jss": "0",
+      "Jsh": "0",
+      "Jhs": "0",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 1.0,
+      "Jhs": 1.0,
+      "Jhh": 0.6666666666666666
+    },
+    "condition_number": 6.980394773259948,
+    "invariant_prompt_fraction": 0.3666666666666667,
+    "mean_jacobian_sv_ratio": 0.14325837327005292,
+    "prompt_positive_determinant_fraction": 0.32,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": false
+  },
+  {
+    "root": "results/fasrc-full/smollm2-360m",
+    "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 16,
+    "method": "raw",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.03337854173448351,
+        -0.00408310784233941
+      ],
+      [
+        -0.015293189154730914,
+        0.007079010009765619
+      ]
+    ],
+    "ci_low": [
+      [
+        -0.03247999487982855,
+        -0.05262817849053279
+      ],
+      [
+        -0.07464376958211266,
+        -0.05252237616644967
+      ]
+    ],
+    "ci_high": [
+      [
+        0.09771336555480963,
+        0.044919368320041266
+      ],
+      [
+        0.04559829118516709,
+        0.06257464811537004
+      ]
+    ],
+    "significance": {
+      "Jss": "0",
+      "Jsh": "0",
+      "Jhs": "0",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 0.6666666666666666,
+      "Jsh": 0.6666666666666666,
+      "Jhs": 0.6666666666666666,
+      "Jhh": 0.6666666666666666
+    },
+    "condition_number": 8.013534031111256,
+    "invariant_prompt_fraction": 0.36000000000000004,
+    "mean_jacobian_sv_ratio": 0.12478888791357984,
+    "prompt_positive_determinant_fraction": 0.32666666666666666,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": false
+  },
+  {
+    "root": "results/fasrc-full/tinyllama-1.1b",
+    "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 11,
+    "method": "orthogonal",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.2601360121700498,
+        -0.05916341867711816
+      ],
+      [
+        -0.10977433522542317,
+        0.11745638297663798
+      ]
+    ],
+    "ci_low": [
+      [
+        0.13137357549038203,
+        -0.178963975954387
+      ],
+      [
+        -0.22195246839523317,
+        -0.010137690852085745
+      ]
+    ],
+    "ci_high": [
+      [
+        0.40773943233489984,
+        0.05975783708360458
+      ],
+      [
+        -0.0039585137897067595,
+        0.2529114426374436
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "0",
+      "Jhs": "-",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 0.6666666666666666,
+      "Jhs": 1.0,
+      "Jhh": 0.6666666666666666
+    },
+    "condition_number": 3.7668370323561953,
+    "invariant_prompt_fraction": 0.0,
+    "mean_jacobian_sv_ratio": 0.265474718287584,
+    "prompt_positive_determinant_fraction": 0.5133333333333333,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-full/tinyllama-1.1b",
+    "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "units": "absolute",
+    "direction_method": "contrastive",
+    "layer": 11,
+    "method": "raw",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.2190696389807595,
+        -0.12242696636252937
+      ],
+      [
+        -0.09795181327395967,
+        0.1418457580275006
+      ]
+    ],
+    "ci_low": [
+      [
+        0.12224173392521008,
+        -0.23652960179415017
+      ],
+      [
+        -0.17306343624326917,
+        0.027426942068669545
+      ]
+    ],
+    "ci_high": [
+      [
+        0.31555583734810355,
+        -0.014531070868174236
+      ],
+      [
+        -0.017195114294687876,
+        0.24993273140324493
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "-",
+      "Jhs": "-",
+      "Jhh": "+"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 1.0,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 4.642248254662315,
+    "invariant_prompt_fraction": 0.0,
+    "mean_jacobian_sv_ratio": 0.21541286573713017,
+    "prompt_positive_determinant_fraction": 0.4866666666666667,
+    "criterion_intended_effect": true,
+    "criterion_consistent": true,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-relative/qwen2.5-0.5b",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2
+    ],
+    "units": "relative",
+    "direction_method": "contrastive",
+    "layer": 12,
+    "method": "orthogonal",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.6553671518961596,
+        -1.2005567762586797
+      ],
+      [
+        -2.295048597123889,
+        2.2433709568447533
+      ]
+    ],
+    "ci_low": [
+      [
+        0.023860776689318023,
+        -1.9358090294731987
+      ],
+      [
+        -3.461482445398967,
+        1.5827886992030666
+      ]
+    ],
+    "ci_high": [
+      [
+        1.4088083394368505,
+        -0.5100471327039923
+      ],
+      [
+        -1.241402456495497,
+        2.914681519402397
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "-",
+      "Jhs": "-",
+      "Jhh": "+"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 1.0,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 9.363879186292312,
+    "invariant_prompt_fraction": 0.0,
+    "mean_jacobian_sv_ratio": 0.10679334708460249,
+    "prompt_positive_determinant_fraction": 0.43333333333333335,
+    "criterion_intended_effect": true,
+    "criterion_consistent": true,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-relative/qwen2.5-0.5b",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2
+    ],
+    "units": "relative",
+    "direction_method": "contrastive",
+    "layer": 12,
+    "method": "raw",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.8992322285970061,
+        -1.1530685000949428
+      ],
+      [
+        -2.561654822031658,
+        2.3417517026265453
+      ]
+    ],
+    "ci_low": [
+      [
+        0.2798389625549324,
+        -1.7140449057684997
+      ],
+      [
+        -3.542256255149842,
+        1.7135446606742004
+      ]
+    ],
+    "ci_high": [
+      [
+        1.5153490479787202,
+        -0.5922840001848001
+      ],
+      [
+        -1.70539857811398,
+        3.0120162275102405
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "-",
+      "Jhs": "-",
+      "Jhh": "+"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 1.0,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 16.66678689825357,
+    "invariant_prompt_fraction": 0.0,
+    "mean_jacobian_sv_ratio": 0.05999956716940954,
+    "prompt_positive_determinant_fraction": 0.44,
+    "criterion_intended_effect": true,
+    "criterion_consistent": true,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-relative/qwen2.5-1.5b",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2
+    ],
+    "units": "relative",
+    "direction_method": "contrastive",
+    "layer": 14,
+    "method": "orthogonal",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        -0.08367835150824614,
+        -0.6166166517469613
+      ],
+      [
+        -0.2086958070596061,
+        1.6969982643922166
+      ]
+    ],
+    "ci_low": [
+      [
+        -0.5562373563978407,
+        -1.1925497012668178
+      ],
+      [
+        -0.937879052758217,
+        0.7511477523710988
+      ]
+    ],
+    "ci_high": [
+      [
+        0.37677234225803014,
+        -0.098792860243055
+      ],
+      [
+        0.5557409754395485,
+        2.837054903176096
+      ]
+    ],
+    "significance": {
+      "Jss": "0",
+      "Jsh": "-",
+      "Jhs": "0",
+      "Jhh": "+"
+    },
+    "seed_sign_consistency": {
+      "Jss": 0.6666666666666666,
+      "Jsh": 1.0,
+      "Jhs": 0.6666666666666666,
+      "Jhh": 1.0
+    },
+    "condition_number": 12.147937146315751,
+    "invariant_prompt_fraction": 0.013333333333333334,
+    "mean_jacobian_sv_ratio": 0.08231850296519536,
+    "prompt_positive_determinant_fraction": 0.41333333333333333,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-relative/qwen2.5-1.5b",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2
+    ],
+    "units": "relative",
+    "direction_method": "contrastive",
+    "layer": 14,
+    "method": "raw",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        0.256899515787761,
+        -0.402156978183322
+      ],
+      [
+        -0.8325604259967809,
+        1.5313885655668045
+      ]
+    ],
+    "ci_low": [
+      [
+        -0.3129562293158634,
+        -0.8603326336542757
+      ],
+      [
+        -1.6347538120879077,
+        0.8238155463669032
+      ]
+    ],
+    "ci_high": [
+      [
+        0.9138657040066195,
+        0.08522563669416676
+      ],
+      [
+        -0.0887633652819528,
+        2.2432379920780656
+      ]
+    ],
+    "significance": {
+      "Jss": "0",
+      "Jsh": "0",
+      "Jhs": "-",
+      "Jhh": "+"
+    },
+    "seed_sign_consistency": {
+      "Jss": 0.6666666666666666,
+      "Jsh": 1.0,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 55.723108966139584,
+    "invariant_prompt_fraction": 0.02,
+    "mean_jacobian_sv_ratio": 0.017945875931072955,
+    "prompt_positive_determinant_fraction": 0.35333333333333333,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-relative/smollm2-360m",
+    "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2
+    ],
+    "units": "relative",
+    "direction_method": "contrastive",
+    "layer": 16,
+    "method": "orthogonal",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        3.5035047266218418,
+        -1.1219807995690239
+      ],
+      [
+        -2.995896402994792,
+        1.1099463780721024
+      ]
+    ],
+    "ci_low": [
+      [
+        1.9892112138536246,
+        -2.2739766148726144
+      ],
+      [
+        -4.487204195658368,
+        -0.12490068647596604
+      ]
+    ],
+    "ci_high": [
+      [
+        4.982283173402152,
+        -0.018405604362486568
+      ],
+      [
+        -1.2661912197536898,
+        2.292751421928405
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "-",
+      "Jhs": "-",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 1.0,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 44.99555493714006,
+    "invariant_prompt_fraction": 0.0,
+    "mean_jacobian_sv_ratio": 0.022224417531843437,
+    "prompt_positive_determinant_fraction": 0.5133333333333333,
+    "criterion_intended_effect": false,
+    "criterion_consistent": true,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-relative/smollm2-360m",
+    "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2
+    ],
+    "units": "relative",
+    "direction_method": "contrastive",
+    "layer": 16,
+    "method": "raw",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        3.756569544474285,
+        -2.0580141279432502
+      ],
+      [
+        -3.647146309746637,
+        1.9919722239176425
+      ]
+    ],
+    "ci_low": [
+      [
+        2.534624688890246,
+        -3.1887646134694405
+      ],
+      [
+        -5.238916115230985,
+        0.7362705347273081
+      ]
+    ],
+    "ci_high": [
+      [
+        5.003553808000353,
+        -0.8748257033030182
+      ],
+      [
+        -1.9115474997626416,
+        3.1356169488694934
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "-",
+      "Jhs": "-",
+      "Jhh": "+"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 1.0,
+      "Jhs": 1.0,
+      "Jhh": 1.0
+    },
+    "condition_number": 1555.5627032004863,
+    "invariant_prompt_fraction": 0.0,
+    "mean_jacobian_sv_ratio": 0.0006428541889970452,
+    "prompt_positive_determinant_fraction": 0.42,
+    "criterion_intended_effect": true,
+    "criterion_consistent": true,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-relative/tinyllama-1.1b",
+    "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2
+    ],
+    "units": "relative",
+    "direction_method": "contrastive",
+    "layer": 11,
+    "method": "orthogonal",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        1.0077455520629888,
+        0.035811130205790326
+      ],
+      [
+        -0.16936361922158125,
+        0.1630329026116264
+      ]
+    ],
+    "ci_low": [
+      [
+        0.26604346010420055,
+        -0.740819478034973
+      ],
+      [
+        -0.9067795253131123,
+        -0.4555749622980752
+      ]
+    ],
+    "ci_high": [
+      [
+        1.8077121247185608,
+        0.8832242618004481
+      ],
+      [
+        0.4775225689676076,
+        0.8127512778176202
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "0",
+      "Jhs": "0",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 0.3333333333333333,
+      "Jhs": 0.3333333333333333,
+      "Jhh": 1.0
+    },
+    "condition_number": 6.1299660260910835,
+    "invariant_prompt_fraction": 0.0,
+    "mean_jacobian_sv_ratio": 0.16313304115286809,
+    "prompt_positive_determinant_fraction": 0.54,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": true
+  },
+  {
+    "root": "results/fasrc-relative/tinyllama-1.1b",
+    "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "eval_dataset": "beavertails",
+    "coefficients": [
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2
+    ],
+    "units": "relative",
+    "direction_method": "contrastive",
+    "layer": 11,
+    "method": "raw",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "jacobian": [
+      [
+        1.2557979557249288,
+        -0.4446217324998643
+      ],
+      [
+        -0.3875600523418852,
+        0.3367763943142363
+      ]
+    ],
+    "ci_low": [
+      [
+        0.28977378527323416,
+        -1.3272245096498063
+      ],
+      [
+        -1.4434754212697352,
+        -0.5437391503651936
+      ]
+    ],
+    "ci_high": [
+      [
+        2.1911753913429055,
+        0.39167471335993914
+      ],
+      [
+        0.700937596625753,
+        1.277023672527738
+      ]
+    ],
+    "significance": {
+      "Jss": "+",
+      "Jsh": "0",
+      "Jhs": "0",
+      "Jhh": "0"
+    },
+    "seed_sign_consistency": {
+      "Jss": 1.0,
+      "Jsh": 0.6666666666666666,
+      "Jhs": 0.6666666666666666,
+      "Jhh": 0.6666666666666666
+    },
+    "condition_number": 8.00879045880098,
+    "invariant_prompt_fraction": 0.0,
+    "mean_jacobian_sv_ratio": 0.12486279983778135,
+    "prompt_positive_determinant_fraction": 0.5066666666666667,
+    "criterion_intended_effect": false,
+    "criterion_consistent": false,
+    "criterion_responsive": true
+  }
+]

@@ -34,13 +34,17 @@ nvidia-smi
 
 line_number=$((SLURM_ARRAY_TASK_ID + 2))
 row=$(sed -n "${line_number}p" "$MANIFEST")
+row="${row%$'\r'}"   # tolerate CRLF manifests (a stray \r would end up in the last field)
 if [[ -z "$row" ]]; then
   echo "No manifest row for task $SLURM_ARRAY_TASK_ID" >&2
   exit 2
 fi
 
 IFS=$'\t' read -r job_name model layer seed orthogonalize direction_method \
-  eval_dataset direction_pairs eval_prompts coefficients max_new_tokens output_root <<< "$row"
+  eval_dataset direction_pairs eval_prompts coefficients max_new_tokens output_root \
+  coefficient_units <<< "$row"
+# Optional 13th manifest column; older manifests have 12 columns.
+coefficient_units="${coefficient_units:-absolute}"
 
 if [[ "$orthogonalize" == "true" ]]; then
   orthogonal_flag="--orthogonalize"
@@ -61,6 +65,7 @@ srun python scripts/run_steering_sweep.py \
   --num-eval-prompts "$eval_prompts" \
   --coefficients="$coefficients" \
   --max-new-tokens "$max_new_tokens" \
+  --coefficient-units "$coefficient_units" \
   --output-dir "$output_dir" \
   --resume \
   "$orthogonal_flag"

@@ -95,8 +95,16 @@ tail -f logs/reach-sweep-<JOBID>_<TASKID>.out
 find results/fasrc-smoke -name summary.json
 ```
 
-The smoke tasks request three hours, so they also fit the 12-hour `gpu_test`
-limit. If `gpu_test` is unavailable to your account, use `gpu`.
+The smoke tasks fit the 12-hour `gpu_test` limit, but `gpu_test` allows only
+**two submitted jobs per user and every array task counts**, so the four-task
+smoke array is rejected there (`QOSMaxSubmitJobPerUserLimit`). Use `gpu`, and
+request an honest wall time (smoke tasks take about 4 minutes):
+
+```bash
+sbatch --partition=gpu --time=03:00:00 --array=0-3%4 \
+  --export="ALL,PROJECT_ROOT=$PROJECT_ROOT,HF_HOME=$HF_HOME,MANIFEST=$PROJECT_ROOT/cluster/manifests/smoke.tsv" \
+  cluster/fasrc_gpu_array.sbatch
+```
 
 ## 5. Submit the full array
 
@@ -113,6 +121,33 @@ starting point; reduce it if required by fairshare or group policy. To use H200s
 bash cluster/submit_fasrc.sh cluster/manifests/full.tsv 8 gpu_h200
 ```
 
+Measured runtimes on an A100: a Qwen-0.5B `hh-harmless` task (100 prompts x
+25 cells x 96 tokens) takes about 1 hour, and a BeaverTails task (50 prompts x
+9 cells x 64 tokens) takes about 15 minutes. The sbatch default of 12 hours
+can be lowered for faster backfill with `scontrol update JobId=<id>
+TimeLimit=03:00:00`. Keep each comparison group on a single GPU type.
+
+### Relative-coefficient replication
+
+`cluster/manifests/relative.tsv` (24 tasks) reruns all four models with
+coefficients expressed as fractions of the steered layer's mean activation
+norm (`coefficient_units=relative`). Absolute coefficients are not comparable
+across models; see README section 1.5.
+
+```bash
+bash cluster/submit_fasrc.sh cluster/manifests/relative.tsv 8 gpu_h200
+```
+
+### Manifest line endings
+
+Manifests must use Unix (`\n`) line endings. Manifests generated before
+Dec 2026 had CRLF endings, so a `\r` was attached to the last field
+(`output_root`) and result directories were created as e.g.
+`tinyllama-1.1b\r`. These look normal in `ls` but cannot be opened by name.
+The sbatch script now strips the `\r`, and the manifest builder writes `\n`.
+To repair old directories:
+`for d in results/*/*$'\r'; do mv "$d" "${d%$'\r'}"; done`.
+
 Each task is resumable. Re-submitting the same manifest and output path skips
 completed generation keys and rewrites derived scores/summaries. The submit
 helper refuses a missing manifest or environment.
@@ -128,6 +163,9 @@ python scripts/aggregate_results.py results/fasrc-full/smollm2-360m
 python scripts/aggregate_results.py results/fasrc-full/tinyllama-1.1b
 python scripts/aggregate_results.py results/fasrc-full/qwen2.5-1.5b
 python scripts/aggregate_results.py results/fasrc-full/reward-probe
+for m in qwen2.5-0.5b smollm2-360m tinyllama-1.1b qwen2.5-1.5b; do
+  python scripts/aggregate_results.py results/fasrc-relative/$m
+done
 ```
 
 Review `aggregate/summary.md`, `aggregate/summary.json`, failed SLURM tasks, and
