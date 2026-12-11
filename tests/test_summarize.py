@@ -1,6 +1,6 @@
 import numpy as np
 
-from scripts.run_steering_sweep import summarize
+from llm_reachability.summary import summarize
 
 
 def test_summarize_includes_prompt_bootstrap_interval() -> None:

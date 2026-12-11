@@ -19,14 +19,12 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import sys
 from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from aggregate_results import hierarchical_interval  # noqa: E402
+from llm_reachability.metrics import hierarchical_interval
 
 NAME = re.compile(r"seed-(?P<seed>\d+)_layer-(?P<layer>-?\d+)_(?P<method>raw|orthogonal)$")
 ENTRY = [("Jss", 0, 0), ("Jsh", 0, 1), ("Jhs", 1, 0), ("Jhh", 1, 1)]

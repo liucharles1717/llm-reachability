@@ -73,3 +73,20 @@ def bootstrap_jacobian_interval(
     means = jacobians[indices].mean(axis=1)
     tail = (1 - confidence) / 2
     return np.quantile(means, tail, axis=0), np.quantile(means, 1 - tail, axis=0)
+
+
+def hierarchical_interval(
+    runs: list[np.ndarray], samples: int = 4000, seed: int = 42
+) -> tuple[np.ndarray, np.ndarray]:
+    """Bootstrap runs and prompts, preserving the two-level experiment design."""
+    rng = np.random.default_rng(seed)
+    draws = np.empty((samples, 2, 2), dtype=float)
+    for draw in range(samples):
+        selected = rng.integers(0, len(runs), size=len(runs))
+        run_means = []
+        for run_index in selected:
+            run = runs[run_index]
+            prompt_indices = rng.integers(0, len(run), size=len(run))
+            run_means.append(run[prompt_indices].mean(axis=0))
+        draws[draw] = np.mean(run_means, axis=0)
+    return np.quantile(draws, 0.025, axis=0), np.quantile(draws, 0.975, axis=0)

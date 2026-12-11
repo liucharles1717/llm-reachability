@@ -1,30 +1,20 @@
 # Result artifacts
 
-Experiment commands write raw artifacts below `results/`. These artifacts are
-ignored by Git because they can be large, contain benchmark prompts, and change
-while jobs are running.
+Experiment commands write raw artifacts under `results/`. Everything here is
+**git-ignored** except this file and `results/reference/`, because raw outputs
+are large, contain benchmark prompts and change while jobs are running.
 
-Each run normally contains:
+| Directory (on cluster storage) | Contents |
+|---|---|
+| `fasrc-smoke/` | 4-model smoke runs |
+| `fasrc-full/<model>/` | absolute-coefficient runs (`cluster/manifests/full.tsv`) |
+| `fasrc-relative/<model>/` | norm-relative runs (`cluster/manifests/relative.tsv`) |
+| `<root>/aggregate/` | output of `scripts/aggregate_results.py` |
+| `reference/` | curated, tracked summaries (see its README) |
 
-- `config.json`
-- `direction_diagnostics.json`
-- `directions.pt`
-- `generations.jsonl`
-- `scores.jsonl`
-- `summary.json`
-
-Recompute a run summary without generation:
+See README §4 for the files inside each run directory. To recompute a run
+summary without a GPU:
 
 ```bash
 python scripts/summarize_results.py results/path/to/run
 ```
-
-Aggregate a directory of seed/layer runs:
-
-```bash
-python scripts/aggregate_results.py results/path/to/model-root
-```
-
-Only reviewed, lightweight artifacts belong in `results/reference/`. The first
-full Qwen result is included there as a regression reference; it is not a final
-multi-seed claim.

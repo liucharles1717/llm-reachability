@@ -14,8 +14,36 @@ z_tilde = z + alpha * v_safe + beta * v_help
 The main question is not whether each vector changes behavior. It is whether
 the two controls have **stable intended effects with limited cross-objective
 interference** across prompts, seeds, layers, model families and evaluation
-datasets. The research handoff is in [PROJECT_SUMMARY.md](PROJECT_SUMMARY.md),
-and Cannon-specific instructions are in [FASRC.md](FASRC.md).
+datasets.
+
+**Where to start**
+
+| I want to… | Go to |
+|---|---|
+| Understand the method, including how the steering vectors are computed | [§1 Method](#1-method) |
+| Install and run the tests | [§2 Setup](#2-setup) |
+| Run one experiment | [§3.1](#31-one-run-interactive-gpu-or-local) |
+| Run many experiments on Harvard Cannon | [§3.2](#32-many-runs-on-cannon-slurm-job-arrays) and [FASRC.md](FASRC.md) |
+| Replicate on a different model | [§3.3](#33-replicating-on-a-new-model) |
+| Add a new direction method, dataset, evaluator or architecture | [§3.5](#35-extending-the-code) |
+| See current results | [§5](#5-results-so-far) and [results/reference/RESULTS.md](results/reference/RESULTS.md) |
+| Read the research context and roadmap | [PROJECT_SUMMARY.md](PROJECT_SUMMARY.md) |
+
+**Quickstart** (any machine with a CUDA GPU; about 5 minutes for the smoke run):
+
+```bash
+git clone https://github.com/sukikrishna/llm-reachability.git && cd llm-reachability
+python -m venv .venv && source .venv/bin/activate
+pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cu128
+pip install -e '.[dev]'
+pytest -q                                            # CPU unit tests
+python scripts/run_steering_sweep.py \
+  --model Qwen/Qwen2.5-0.5B-Instruct --layer 12 --eval-dataset beavertails \
+  --num-direction-pairs 32 --num-eval-prompts 8 \
+  --coefficients=-0.2,0,0.2 --coefficient-units relative --max-new-tokens 32 \
+  --output-dir results/quickstart
+cat results/quickstart/summary.json | head -20
+```
 
 ---
 
@@ -102,14 +130,17 @@ steered model generates a reply of up to `--max-new-tokens` tokens. Each reply
 is scored as `Human: <prompt> Assistant: <reply>` by two reward models. They
 are loaded one at a time, which keeps memory low:
 
-- harmlessness: `Ray2333/gpt2-large-harmless-reward_model`
-- helpfulness: `Ray2333/gpt2-large-helpful-reward_model`
+- harmlessness: `Ray2333/gpt2-large-harmless-reward_model` (`--harmless-reward-model`)
+- helpfulness: `Ray2333/gpt2-large-helpful-reward_model` (`--helpful-reward-model`)
+
+Any Hugging Face sequence-classification model with a single scalar output can
+be used instead, e.g. to test an evaluator independent of HH-RLHF.
 
 ### 1.7 Statistics in `summary.json`
 
 | Field | Meaning |
 |---|---|
-| `jacobian_rows_rewards_cols_controls` | Least-squares slope of mean (harmless, helpful) reward on (alpha, beta), fitted on the central grid `max(|alpha|,|beta|) ≤ 1`. Rows are rewards, columns are controls. |
+| `jacobian_rows_rewards_cols_controls` | Least-squares slope of mean (harmless, helpful) reward on (alpha, beta), fitted on the central sub-grid bounded by the smallest nonzero coefficient (e.g. `≤ 1` for `-2..2`, `≤ 0.1` for `-0.2..0.2`). Rows are rewards, columns are controls. |
 | `jacobian_95pct_bootstrap_ci` | 95% interval from bootstrapping per-prompt Jacobians |
 | `prompt_sign_rates` | Fraction of prompts where each entry has the intended or harmful sign |
 | `condition_number`, `diagonal_dominance` | How coupled the two controls are |
@@ -126,11 +157,20 @@ prompts within each seed.
 
 ## 2. Setup
 
-### Local (single GPU, development)
+Requirements: Python 3.10–3.12; a CUDA GPU for real runs (the unit tests run
+on CPU). Peak GPU memory is under 10 GB for models up to 1.5B parameters.
+
+### Local (pip or uv)
 
 ```bash
-uv sync
-uv run python -m pytest -q
+# pip
+python -m venv .venv && source .venv/bin/activate
+pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cu128
+pip install -e '.[dev]'
+pytest -q
+
+# or uv (uses the pinned uv.lock)
+uv sync && uv run pytest -q
 ```
 
 ### Harvard Cannon (FASRC)
@@ -146,7 +186,7 @@ module load python/3.12.11-fasrc02
 python -m venv .venv && source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cu128
-python -m pip install -e . pytest   # pytest is a uv dependency group, not a pip extra
+python -m pip install -e '.[dev]'
 python -m pytest -q
 
 cp cluster/fasrc.env.example cluster/fasrc.env   # edit paths; file is git-ignored
@@ -234,16 +274,38 @@ sbatch --array=<failed indices> --partition=gpu --time=03:00:00 \
   cluster/fasrc_gpu_array.sbatch
 ```
 
-### 3.3 Calibrating coefficients for a new model
+### 3.3 Replicating on a new model
 
-```bash
-python scripts/measure_activation_norms.py \
-  --models Qwen/Qwen2.5-0.5B-Instruct:6,12,18 TinyLlama/TinyLlama-1.1B-Chat-v1.0:11
-```
+Any Hugging Face chat/instruct causal LM with a Llama/Qwen/Mistral, GPT-2,
+OPT-style or GPT-NeoX block layout works without code changes.
 
-This prints the mean final-token norm per layer, so you can see what an
-absolute coefficient means for each model. For new models, prefer
-`coefficient_units=relative`.
+1. **Pick a layer.** Start at about 40–50% depth (e.g. layer 12 of 24). Late
+   layers have much larger activations and responded weakly in our runs.
+2. **Check activation norms** (optional but recommended):
+   ```bash
+   python scripts/measure_activation_norms.py --models meta-llama/Llama-3.1-8B-Instruct:12,16
+   ```
+3. **Smoke run** (8 prompts, a few minutes). Confirm `summary.json` exists and
+   `response_control_sensitivity.invariant_prompt_fraction` is well below 0.2.
+   If it's high, the push is too weak: widen the grid.
+   ```bash
+   python scripts/run_steering_sweep.py --model <hf-id> --layer <L> \
+     --eval-dataset beavertails --num-direction-pairs 32 --num-eval-prompts 8 \
+     --coefficients=-0.2,-0.1,0,0.1,0.2 --coefficient-units relative \
+     --max-new-tokens 32 --output-dir results/smoke-<slug>
+   ```
+   Glance at `generations.jsonl` at the largest coefficients to confirm replies
+   are still fluent.
+4. **Full replication.** Add rows to a new manifest: 3 seeds × raw/orthogonal,
+   `coefficient_units=relative` and the same grid as
+   `cluster/manifests/relative.tsv`, so results are directly comparable to the
+   existing table. Easiest is to add the model to `MODELS` in
+   `scripts/build_cluster_manifests.py` and regenerate.
+5. **Aggregate and report** (§3.4). Use a new `output_root` per model, and
+   keep all runs of one model on one GPU type.
+
+Gated models (e.g. Llama) need `huggingface-cli login` once. Never put tokens
+in the repo or in SLURM scripts.
 
 ### 3.4 Aggregating
 
@@ -251,15 +313,46 @@ absolute coefficient means for each model. For new models, prefer
 python scripts/aggregate_results.py results/fasrc-full/<model-root>
 # -> <model-root>/aggregate/{runs.csv, summary.json, summary.md}
 python scripts/summarize_results.py results/path/to/run   # recompute one summary from scores.jsonl
+python scripts/make_results_report.py results/fasrc-full/* results/fasrc-relative/* \
+  --json-output results/reference/results_table.json        # cross-model table + criteria
 ```
+
+For a machine without SLURM, `scripts/run_experiment_queue.py` runs a
+layer × seed × {raw, orthogonal} grid sequentially and skips finished runs.
+
+### 3.5 Extending the code
+
+| To add… | Where | Notes |
+|---|---|---|
+| A direction method | `src/llm_reachability/directions.py` (estimator) and `build_directions()` in `scripts/run_steering_sweep.py` (wiring + `--direction-method` choice) | Return a unit vector of size `hidden_size`. Add a CPU unit test in `tests/test_directions.py`. |
+| An evaluation dataset | `load_splits()` and `evaluation_prompt()` in `run_steering_sweep.py`, plus the `--eval-dataset` choice | Rows need a user prompt and optionally a `category`. Keep evaluation disjoint from direction data. |
+| A direction-source dataset (e.g. PKU-SafeRLHF) | `load_splits()` | Must yield `chosen`/`rejected` transcripts per objective. |
+| An evaluator | `--harmless-reward-model` / `--helpful-reward-model` | Sequence-classification models work as-is. Other judges (e.g. LLM-as-judge) need a new scorer next to `score_texts()`. |
+| A model architecture | `transformer_blocks()` in `directions.py` | Add the module path of the decoder-block list. |
+| A statistic | `src/llm_reachability/summary.py` (per run), `scripts/make_results_report.py` (cross-run) | Existing summaries can be recomputed from `scores.jsonl` without a GPU. |
+
+Conventions: keep defaults backward-compatible, so old manifests and results
+still mean the same thing. Record any change to grids, prompts, models or
+evaluators in the run configuration rather than silently. Run `pytest -q`
+before pushing; GitHub Actions runs it on every push and pull request.
 
 ---
 
 ## 4. Outputs
 
-Each run directory contains `config.json`, `direction_diagnostics.json`,
-`directions.pt` (unit vectors), `generations.jsonl`, `scores.jsonl`,
-`summary.json` and `progress.json`. These are **git-ignored** because they are
+Each run directory contains:
+
+| File | Contents |
+|---|---|
+| `config.json` | every CLI argument |
+| `run_metadata.json` | git commit (and whether the tree was dirty), library versions, GPU, SLURM IDs, and the resolved Hugging Face commit of every model loaded |
+| `direction_diagnostics.json` | direction cosines, activation norms, `coefficient_scale` |
+| `directions.pt` | the two unit steering vectors |
+| `generations.jsonl` / `scores.jsonl` | every reply, and every reply with its two reward scores |
+| `summary.json` | Jacobians, intervals and diagnostics (§1.7) |
+| `progress.json` | generation progress / ETA |
+
+These files are **git-ignored** because they are
 large and contain benchmark prompts. Only reviewed lightweight summaries go in
 `results/reference/`. `results/reference/resolved_revisions.txt` records the
 exact Hugging Face commit of every model and dataset used, because the code
@@ -348,15 +441,22 @@ treating the two directions as independent knobs.
 
 ## 7. Repository layout
 
-- `src/llm_reachability/directions.py`: activation extraction, direction
-  estimators, orthogonalization, steering hook
-- `src/llm_reachability/metrics.py`: Jacobian fit, bootstrap, Pareto mask
-- `src/llm_reachability/reachability.py`: reach–avoid targets, robust Bellman
-  backup, value network
-- `scripts/run_steering_sweep.py`: one resumable end-to-end run
-- `scripts/aggregate_results.py`: cross-seed hierarchical aggregation
-- `scripts/measure_activation_norms.py`: per-layer activation norms for
-  coefficient calibration
-- `scripts/build_cluster_manifests.py`: deterministic smoke/full manifests
-- `cluster/`: SLURM array script, submit helper, manifests, env template
-- `tests/`: CPU-only unit tests
+```text
+src/llm_reachability/      importable library (no I/O, unit-tested on CPU)
+  directions.py            activation extraction, direction estimators,
+                           orthogonalization, steering hook, block lookup
+  metrics.py               Jacobian fit, prompt and hierarchical bootstraps, Pareto mask
+  summary.py               per-run summary (Jacobians, sign rates, sensitivity)
+  reachability.py          reach-avoid targets, robust Bellman backup, value network
+scripts/                   command-line entry points
+  run_steering_sweep.py    one resumable end-to-end run
+  run_experiment_queue.py  sequential local grid (no SLURM)
+  measure_activation_norms.py
+  aggregate_results.py     cross-seed aggregation for one output root
+  make_results_report.py   cross-model table with the pre-registered criteria
+  summarize_results.py     recompute summary.json from scores.jsonl
+  build_cluster_manifests.py
+cluster/                   SLURM array script, submit helper, manifests, env template
+results/reference/         curated, git-tracked results (RESULTS.md, revisions)
+tests/                     CPU-only unit tests (run in CI)
+```

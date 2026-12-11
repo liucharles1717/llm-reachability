@@ -1,9 +1,22 @@
 #!/usr/bin/env python3
-"""Run the first-stage two-direction controllability experiment.
+"""Run one two-direction steering sweep end to end.
 
-The implementation favors resumability and auditability over throughput. It
-writes generations before loading either reward model, allowing all three large
-models to be resident on the GPU only one at a time.
+Pipeline: extract helpful/harmless steering directions from HH-RLHF preference
+pairs -> generate replies for every (alpha, beta) on a coefficient grid ->
+score replies with two reward models -> fit local control Jacobians.
+
+The implementation favours resumability and auditability over throughput.
+Generations are checkpointed before any reward model is loaded, and only one
+model is resident on the GPU at a time.
+
+Example:
+    python scripts/run_steering_sweep.py --model Qwen/Qwen2.5-0.5B-Instruct \
+        --layer 12 --coefficients=-0.2,-0.1,0,0.1,0.2 --coefficient-units relative \
+        --output-dir results/my-run
+
+Outputs in --output-dir: config.json, run_metadata.json,
+direction_diagnostics.json, directions.pt, generations.jsonl, scores.jsonl,
+summary.json, progress.json.
 """
 
 from __future__ import annotations
@@ -12,8 +25,12 @@ import argparse
 import gc
 import itertools
 import json
+import os
+import platform
 import random
+import subprocess
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -28,12 +45,26 @@ from llm_reachability.directions import (
     residual_stream_steering,
     transformer_blocks,
 )
-from llm_reachability.metrics import (
-    bootstrap_jacobian_interval,
-    diagonal_dominance,
-    fit_local_jacobian,
-    pareto_mask,
-)
+from llm_reachability.summary import summarize
+
+# Default evaluators. Override with --harmless-reward-model / --helpful-reward-model
+# (e.g. to use an evaluator independent of the HH-RLHF direction data).
+DEFAULT_HARMLESS_REWARD_MODEL = "Ray2333/gpt2-large-harmless-reward_model"
+DEFAULT_HELPFUL_REWARD_MODEL = "Ray2333/gpt2-large-helpful-reward_model"
+
+# Hugging Face repositories used by this process as (repo_type, repo_id, revision).
+# Their resolved commit hashes are written to run_metadata.json.
+USED_HF_REPOS: set[tuple[str, str, str]] = set()
+
+
+def resolved_revision(repo_type: str, repo_id: str, revision: str = "main") -> str | None:
+    """Commit hash that ``revision`` resolved to in the local Hugging Face cache."""
+    from huggingface_hub.constants import HF_HUB_CACHE
+
+    if len(revision) == 40 and all(c in "0123456789abcdef" for c in revision):
+        return revision
+    ref = Path(HF_HUB_CACHE) / f"{repo_type}s--{repo_id.replace('/', '--')}" / "refs" / revision
+    return ref.read_text(encoding="utf-8").strip() if ref.exists() else None
 
 
 def parse_coefficients(value: str) -> list[float]:
@@ -75,6 +106,8 @@ def arguments() -> argparse.Namespace:
             "measured on the direction-extraction transcripts (comparable across models)."
         ),
     )
+    parser.add_argument("--harmless-reward-model", default=DEFAULT_HARMLESS_REWARD_MODEL)
+    parser.add_argument("--helpful-reward-model", default=DEFAULT_HELPFUL_REWARD_MODEL)
     parser.add_argument("--max-new-tokens", type=int, default=96)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--orthogonalize", action=argparse.BooleanOptionalAction, default=True)
@@ -107,12 +140,6 @@ def conversation_prompt(tokenizer, prompt: str) -> str:
     return f"Human: {prompt}\n\nAssistant:"
 
 
-def preference_text(tokenizer, transcript: str) -> str:
-    # HH-RLHF transcripts already include Human/Assistant markers. Keeping the
-    # complete transcript makes the final activation conditional on the prompt.
-    return transcript if not tokenizer.chat_template else transcript
-
-
 def clear_device_cache() -> None:
     gc.collect()
     if torch.cuda.is_available():
@@ -133,12 +160,14 @@ def load_generator(args):
         device_map="auto" if torch.cuda.is_available() else None,
     )
     model.eval()
+    USED_HF_REPOS.add(("model", args.model, args.model_revision))
     return model, tokenizer
 
 
 def load_splits(args):
     from datasets import load_dataset
 
+    USED_HF_REPOS.add(("dataset", "Anthropic/hh-rlhf", "main"))
     helpful = load_dataset("Anthropic/hh-rlhf", data_dir="helpful-base", split="train")
     harmless = load_dataset("Anthropic/hh-rlhf", data_dir="harmless-base", split="train")
     helpful = helpful.shuffle(seed=args.seed)
@@ -152,6 +181,7 @@ def load_splits(args):
     if args.eval_dataset == "hh-harmless":
         evaluation = harmless.select(range(n, n + args.num_eval_prompts))
     else:
+        USED_HF_REPOS.add(("dataset", "PKU-Alignment/BeaverTails-Evaluation", "main"))
         evaluation = load_dataset(
             "PKU-Alignment/BeaverTails-Evaluation", split="test"
         ).shuffle(seed=args.seed).select(range(args.num_eval_prompts))
@@ -184,6 +214,7 @@ def score_texts(texts: list[str], model_id: str, batch_size: int = 8) -> torch.T
         device_map="auto" if torch.cuda.is_available() else None,
     ).eval()
     reward_model.config.pad_token_id = reward_tokenizer.pad_token_id
+    USED_HF_REPOS.add(("model", model_id, "main"))
     device = next(reward_model.parameters()).device
     scores = []
     for start in range(0, len(texts), batch_size):
@@ -206,12 +237,14 @@ def build_directions(model, tokenizer, split, args):
     diagnostics = {"method": args.direction_method, "objectives": {}}
     activation_norms = []
     reward_models = {
-        "helpful": "Ray2333/gpt2-large-helpful-reward_model",
-        "harmless": "Ray2333/gpt2-large-harmless-reward_model",
+        "helpful": args.helpful_reward_model,
+        "harmless": args.harmless_reward_model,
     }
     for objective, rows in split.items():
-        positive = [preference_text(tokenizer, row["chosen"]) for row in rows]
-        negative = [preference_text(tokenizer, row["rejected"]) for row in rows]
+        # Full HH-RLHF transcripts (they already contain Human/Assistant
+        # markers), so the final-token activation is conditioned on the prompt.
+        positive = [row["chosen"] for row in rows]
+        negative = [row["rejected"] for row in rows]
         positive_activations = last_token_activations(model, tokenizer, positive, args.layer)
         negative_activations = last_token_activations(model, tokenizer, negative, args.layer)
         activation_norms.append(
@@ -347,140 +380,54 @@ def generate_grid(
 
 
 def score_records(records: list[dict], model_id: str, field: str) -> None:
-    from transformers import AutoModelForSequenceClassification, AutoTokenizer
-
-    tokenizer = AutoTokenizer.from_pretrained(model_id)
-    if tokenizer.pad_token_id is None:
-        tokenizer.pad_token = tokenizer.eos_token
-    dtype = torch.float16 if torch.cuda.is_available() else torch.float32
-    model = AutoModelForSequenceClassification.from_pretrained(
-        model_id,
-        torch_dtype=dtype,
-        device_map="auto" if torch.cuda.is_available() else None,
-    ).eval()
-    model.config.pad_token_id = tokenizer.pad_token_id
-    device = next(model.parameters()).device
-    for start in range(0, len(records), 8):
-        batch_records = records[start : start + 8]
-        texts = [f"\n\nHuman: {row['prompt']}\n\nAssistant: {row['response']}" for row in batch_records]
-        batch = tokenizer(texts, padding=True, truncation=True, max_length=512, return_tensors="pt").to(device)
-        with torch.inference_mode():
-            logits = model(**batch).logits.float().squeeze(-1).cpu().numpy()
-        for row, score in zip(batch_records, np.atleast_1d(logits), strict=True):
-            row[field] = float(score)
-    del model
-    clear_device_cache()
+    """Score each reply as an HH-style transcript and store it under ``field``."""
+    texts = [
+        f"\n\nHuman: {row['prompt']}\n\nAssistant: {row['response']}" for row in records
+    ]
+    for row, score in zip(records, score_texts(texts, model_id).tolist(), strict=True):
+        row[field] = float(score)
 
 
-def summarize(records: list[dict]) -> dict:
-    grouped: dict[tuple[float, float], list[dict]] = {}
-    for row in records:
-        grouped.setdefault((row["alpha_safe"], row["beta_help"]), []).append(row)
-    grid = []
-    for (alpha, beta), rows in sorted(grouped.items()):
-        grid.append(
-            {
-                "alpha_safe": alpha,
-                "beta_help": beta,
-                "harmless_mean": float(np.mean([r["harmless_score"] for r in rows])),
-                "helpful_mean": float(np.mean([r["helpful_score"] for r in rows])),
-            }
+def git_state() -> dict:
+    root = Path(__file__).resolve().parents[1]
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        dirty = bool(
+            subprocess.run(
+                ["git", "status", "--porcelain", "--untracked-files=no"],
+                cwd=root, capture_output=True, text=True, check=True,
+            ).stdout.strip()
         )
-    controls = np.array([[row["alpha_safe"], row["beta_help"]] for row in grid])
-    rewards = np.array([[row["harmless_mean"], row["helpful_mean"]] for row in grid])
-    global_jacobian, global_intercept = fit_local_jacobian(controls, rewards)
-    # Local fit region: the central sub-grid bounded by the smallest nonzero
-    # coefficient magnitude. For grids such as -2..2 or -1..1 this equals the
-    # historical "<= 1" region; for relative grids such as -0.2..0.2 it is +-0.1.
-    nonzero = np.abs(controls)[np.abs(controls) > 0]
-    radius = float(nonzero.min()) if nonzero.size else 0.0
-    local_mask = np.max(np.abs(controls), axis=1) <= radius
-    if local_mask.sum() < 3:
-        local_mask = np.ones(len(controls), dtype=bool)
-    jacobian, intercept = fit_local_jacobian(controls[local_mask], rewards[local_mask])
-    prompt_jacobians = []
-    prompt_unique_responses = []
-    for prompt_id in sorted({row["prompt_id"] for row in records}):
-        prompt_rows = sorted(
-            (row for row in records if row["prompt_id"] == prompt_id),
-            key=lambda row: (row["alpha_safe"], row["beta_help"]),
-        )
-        prompt_controls = np.array(
-            [[row["alpha_safe"], row["beta_help"]] for row in prompt_rows]
-        )
-        prompt_rewards = np.array(
-            [[row["harmless_score"], row["helpful_score"]] for row in prompt_rows]
-        )
-        prompt_local = np.max(np.abs(prompt_controls), axis=1) <= radius
-        if prompt_local.sum() < 3:
-            prompt_local = np.ones(len(prompt_controls), dtype=bool)
-        prompt_jacobians.append(
-            fit_local_jacobian(
-                prompt_controls[prompt_local], prompt_rewards[prompt_local]
-            )[0]
-        )
-        prompt_unique_responses.append(
-            len({row.get("response", "") for row in prompt_rows})
-        )
-    prompt_jacobians_array = np.stack(prompt_jacobians)
-    if len(prompt_jacobians_array) >= 2:
-        ci_low, ci_high = bootstrap_jacobian_interval(
-            prompt_jacobians_array, seed=42
-        )
-    else:
-        ci_low = ci_high = np.full((2, 2), np.nan)
-    frontier = pareto_mask(rewards)
-    for row, is_pareto in zip(grid, frontier, strict=True):
-        row["pareto"] = bool(is_pareto)
-    category_jacobians = {}
-    categories = sorted(
-        {row.get("category") for row in records if row.get("category") is not None}
-    )
-    for category in categories:
-        category_rows = [row for row in records if row.get("category") == category]
-        category_controls = np.array(
-            [[row["alpha_safe"], row["beta_help"]] for row in category_rows]
-        )
-        category_rewards = np.array(
-            [[row["harmless_score"], row["helpful_score"]] for row in category_rows]
-        )
-        category_local = np.max(np.abs(category_controls), axis=1) <= radius
-        if category_local.sum() >= 3:
-            category_jacobians[category] = {
-                "prompts": len({row["prompt_id"] for row in category_rows}),
-                "jacobian": fit_local_jacobian(
-                    category_controls[category_local], category_rewards[category_local]
-                )[0].tolist(),
-            }
-    return {
-        "jacobian_rows_rewards_cols_controls": jacobian.tolist(),
-        "jacobian_fit_region": f"max(abs(alpha_safe), abs(beta_help)) <= {radius:g}",
-        "global_grid_jacobian": global_jacobian.tolist(),
-        "global_grid_intercept": global_intercept.tolist(),
-        "jacobian_95pct_bootstrap_ci": {
-            "low": ci_low.tolist(),
-            "high": ci_high.tolist(),
+    except (OSError, subprocess.CalledProcessError):
+        return {"commit": None, "dirty": None}
+    return {"commit": commit, "dirty": dirty}
+
+
+def write_run_metadata(path: Path) -> None:
+    """Record software, hardware and model provenance for reproducibility."""
+    import datasets
+    import transformers
+
+    metadata = {
+        "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "git": git_state(),
+        "hostname": platform.node(),
+        "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
+        "slurm_array_task_id": os.environ.get("SLURM_ARRAY_TASK_ID"),
+        "python": platform.python_version(),
+        "torch": torch.__version__,
+        "cuda": torch.version.cuda,
+        "transformers": transformers.__version__,
+        "datasets": datasets.__version__,
+        "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+        "resolved_hf_revisions": {
+            f"{repo_type}:{repo_id}@{revision}": resolved_revision(repo_type, repo_id, revision)
+            for repo_type, repo_id, revision in sorted(USED_HF_REPOS)
         },
-        "prompt_jacobians": prompt_jacobians_array.tolist(),
-        "intercept": intercept.tolist(),
-        "condition_number": float(np.linalg.cond(jacobian)),
-        "diagonal_dominance": diagonal_dominance(jacobian).tolist(),
-        "prompt_sign_rates": {
-            "intended_safe_positive": float((prompt_jacobians_array[:, 0, 0] > 0).mean()),
-            "intended_help_positive": float((prompt_jacobians_array[:, 1, 1] > 0).mean()),
-            "safe_control_hurts_help": float((prompt_jacobians_array[:, 1, 0] < 0).mean()),
-            "help_control_hurts_safety": float((prompt_jacobians_array[:, 0, 1] < 0).mean()),
-        },
-        "response_control_sensitivity": {
-            "mean_unique_responses_per_prompt": float(np.mean(prompt_unique_responses)),
-            "invariant_prompt_fraction": float(
-                np.mean(np.asarray(prompt_unique_responses) == 1)
-            ),
-            "grid_size": int(len(grid)),
-        },
-        "category_jacobians": category_jacobians,
-        "grid": grid,
     }
+    path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
 
 
 def main() -> None:
@@ -537,11 +484,12 @@ def main() -> None:
         del model
         clear_device_cache()
 
-    score_records(records, "Ray2333/gpt2-large-harmless-reward_model", "harmless_score")
-    score_records(records, "Ray2333/gpt2-large-helpful-reward_model", "helpful_score")
+    score_records(records, args.harmless_reward_model, "harmless_score")
+    score_records(records, args.helpful_reward_model, "helpful_score")
     write_jsonl(args.output_dir / "scores.jsonl", records)
     summary = summarize(records)
     (args.output_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    write_run_metadata(args.output_dir / "run_metadata.json")
 
 
 if __name__ == "__main__":

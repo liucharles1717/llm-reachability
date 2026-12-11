@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Run and monitor the paper's primary activation-steering experiment queue."""
+"""Run a layer x seed x {raw, orthogonal} grid sequentially on one local GPU.
+
+For machines without SLURM. On Cannon, use the job-array harness in cluster/
+instead, which runs tasks in parallel. Progress is written to
+<output-root>/queue_status.json, and finished runs are skipped on restart.
+"""
 
 from __future__ import annotations
 
@@ -41,6 +46,7 @@ def arguments() -> argparse.Namespace:
         default="hh-harmless",
     )
     parser.add_argument("--coefficients", default="-2,-1,0,1,2")
+    parser.add_argument("--coefficient-units", choices=("absolute", "relative"), default="absolute")
     parser.add_argument("--max-new-tokens", type=int, default=96)
     return parser.parse_args()
 
@@ -96,6 +102,8 @@ def main() -> None:
             "--eval-dataset",
             args.eval_dataset,
             f"--coefficients={args.coefficients}",
+            "--coefficient-units",
+            args.coefficient_units,
             "--max-new-tokens",
             str(args.max_new_tokens),
             "--output-dir",

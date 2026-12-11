@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from run_steering_sweep import summarize
+from llm_reachability.summary import summarize
 
 
 def main() -> None:
